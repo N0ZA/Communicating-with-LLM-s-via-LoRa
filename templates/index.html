@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>LoRa Chat GPT</title>
+</head>
+
+<body style="font-family: sans-serif; padding: 20px;">
+    <h2>Off-Grid GPT Chat</h2>
+    <div id="chatbox"
+        style="border: 1px solid #ccc; height: 300px; overflow-y: scroll; padding: 10px; margin-bottom: 10px;"></div>
+    <input type="text" id="userInput" style="width: 80%;">
+    <button onclick="sendMessage()">Send</button>
+
+    <script>
+        async function sendMessage() {
+            const input = document.getElementById("userInput");
+            const box = document.getElementById("chatbox");
+            const msg = input.value;
+
+            box.innerHTML += `<p><b>You:</b> ${msg}</p>`;
+            input.value = "";
+
+            const response = await fetch('/send', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: msg })
+            });
+            const data = await response.json();
+            box.innerHTML += `<p><b>AI:</b> ${data.reply}</p>`;
+        }
+    </script>
+</body>
+
+</html>
