@@ -5,7 +5,7 @@ import re
 
 app = Flask(__name__)
 # Adjust 'COM4' to your client-side LilyGo port
-ser = serial.Serial('COM4', 115200, timeout=1)
+ser = serial.Serial('COM9', 115200, timeout=1)
 
 @app.route('/')
 def index():
@@ -28,7 +28,8 @@ def send():
     print("Waiting for response chunks...")
     while time.time() - start_time < timeout:
         if ser.in_waiting > 0:
-            line = ser.readline().decode('utf-8').strip()
+            # Read line and ignore non-utf8 characters (noise)
+            line = ser.readline().decode('utf-8', errors='ignore').strip()
             print(f"Raw Chunk: {line}")
             
             if line == "###END###":
@@ -47,5 +48,8 @@ def send():
     return jsonify({"reply": full_response})
 
 if __name__ == '__main__':
-    print("Starting Client Flask app on http://localhost:5000")
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    if ser:
+        print("Starting Client Flask app on http://localhost:5000")
+        app.run(host='0.0.0.0', port=5000, debug=False, use_reloader=False)
+    else:
+        print("Cannot start Flask app - Serial connection failed!")

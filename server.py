@@ -52,8 +52,11 @@ print("Server is listening on LoRa (COM10)...")
 while True:
     if ser.in_waiting > 0:
         try:
-            incoming_line = ser.read_until().decode('utf-8').strip()
-            if not incoming_line:
+            # Read line and ignore non-utf8 characters (noise)
+            incoming_line = ser.read_until().decode('utf-8', errors='ignore').strip()
+            
+            # Simple noise filter - ignore very short or garbage strings
+            if not incoming_line or len(incoming_line) < 2:
                 continue
                 
             print(f"Received from Client: {incoming_line}")
